@@ -201,3 +201,39 @@ app.delete('/api/tasks/:id', async (req, res) => {
 app.listen(PORT, () => {
     console.log(`Server running on port http://localhost:${PORT}`);
 });
+
+const { Sequelize, DataTypes } = require("sequelize");
+
+const sequelize = new Sequelize({
+  dialect: "sqlite",
+  storage: process.env.DB_NAME,
+});
+
+// USER MODEL
+const User = sequelize.define("User", {
+  id: { type: DataTypes.INTEGER, autoIncrement: true, primaryKey: true },
+  username: { type: DataTypes.STRING, allowNull: false },
+  email: { type: DataTypes.STRING, allowNull: false, unique: true },
+  password: { type: DataTypes.STRING, allowNull: false },
+});
+
+// PROJECT MODEL (make sure userId exists)
+const Project = sequelize.define("Project", {
+  name: DataTypes.STRING,
+  userId: DataTypes.INTEGER,
+});
+
+// TASK MODEL
+const Task = sequelize.define("Task", {
+  title: DataTypes.STRING,
+  projectId: DataTypes.INTEGER,
+});
+
+// RELATIONSHIPS
+User.hasMany(Project, { foreignKey: "userId" });
+Project.belongsTo(User, { foreignKey: "userId" });
+
+Project.hasMany(Task, { foreignKey: "projectId" });
+Task.belongsTo(Project, { foreignKey: "projectId" });
+
+module.exports = { sequelize, User, Project, Task };
